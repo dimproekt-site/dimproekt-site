@@ -4,7 +4,7 @@ url_slug: hillside-206
 order: 3
 stage: robochyi
 for_sale: true
-price: 37900
+price: 34900
 carousel: false
 seo_title: Проект будинку для ділянки з ухилом з цокольним поверхом і гаражем, 207 м²
 card_text: Будинок із цоколем і гаражем для ділянки з перепадом висот
