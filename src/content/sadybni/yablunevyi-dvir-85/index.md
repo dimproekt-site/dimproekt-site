@@ -4,7 +4,7 @@ url_slug: yablunevyi-dvir-85
 order: 12
 stage: robochyi
 for_sale: true
-price: 17900
+price: 19900
 carousel: false
 seo_title: Проект економного одноповерхового будинку 85 м² з двома спальнями і терасою
 card_text: Простий у будівництві одноповерховий будинок з двома спальнями і критою терасою
