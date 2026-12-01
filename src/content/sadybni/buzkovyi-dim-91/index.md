@@ -4,7 +4,7 @@ url_slug: buzkovyi-dim-91
 order: 10
 stage: robochyi
 for_sale: true
-price: 22900
+price: 20900
 carousel: false
 seo_title: Проект садового будинку 91 м² з двома спальнями, терасою і підвалом
 card_text: Компактний садовий будинок з двома спальнями, критою терасою і підвалом
