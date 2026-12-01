@@ -4,7 +4,7 @@ url_slug: dobrobut-148
 order: 9
 stage: robochyi
 for_sale: true
-price: 24900
+price: 26900
 carousel: false
 seo_title: Проект одноповерхового будинку з гаражем і вальмовим дахом, 149 м²
 card_text: Одноповерховий будинок з гаражем і критою терасою в традиційному стилі
