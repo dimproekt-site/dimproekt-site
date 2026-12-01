@@ -4,7 +4,7 @@ url_slug: fortis-164
 order: 13
 stage: robochyi
 for_sale: true
-price: 32900
+price: 29900
 carousel: false
 seo_title: Проект одноповерхового будинку 164 м² з гаражем на одну машину і
   трьома спальнями
