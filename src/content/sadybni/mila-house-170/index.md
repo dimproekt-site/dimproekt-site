@@ -4,7 +4,7 @@ url_slug: mila-house-170
 order: 5
 stage: robochyi
 for_sale: true
-price: 33900
+price: 30900
 carousel: true
 seo_title: Проект одноповерхового будинку з внутрішнім двориком і трьома терасами, 170 м²
 card_text: Одноповерховий будинок із внутрішнім патіо, трьома терасами і
