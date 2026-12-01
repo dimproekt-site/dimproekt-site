@@ -4,7 +4,7 @@ url_slug: sadyba-lavanda-100
 order: 11
 stage: robochyi
 for_sale: true
-price: 19900
+price: 21900
 carousel: false
 seo_title: Проект одноповерхового садового будинку 100 м² з трьома спальнями і терасою
 card_text: Одноповерховий садовий будинок з трьома спальнями, двома санвузлами і
