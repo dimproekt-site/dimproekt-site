@@ -1,7 +1,7 @@
 ---
 title: OASIS 206
 url_slug: oasis
-order: 17
+order: 18
 stage: robochyi
 for_sale: true
 price: 33900
