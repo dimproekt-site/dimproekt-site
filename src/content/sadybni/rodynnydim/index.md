@@ -1,7 +1,7 @@
 ---
 title: Родинний дім 128
 url_slug: rodynnydim
-order: 16
+order: 17
 stage: robochyi
 for_sale: true
 price: 25900

@@ -1,7 +1,7 @@
 ---
 title: Особняк в іспанському стилі
 url_slug: spanish-house
-order: 22
+order: 23
 stage: robochyi
 for_sale: false
 carousel: false

@@ -1,7 +1,7 @@
 ---
 title: CLASSIC 390
 url_slug: classic-390
-order: 23
+order: 24
 stage: robochyi
 for_sale: false
 carousel: false
