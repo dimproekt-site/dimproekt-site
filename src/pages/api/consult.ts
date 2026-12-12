@@ -15,8 +15,8 @@ export const isRussianMobile = (contact: string) => {
   return false;
 };
 
-async function turnstileOk(secret: string, token: string, ip: string | null) {
-  if (!token) return false;
+async function turnstileCheck(secret: string, token: string, ip: string | null): Promise<string> {
+  if (!token) return 'no-token';
   const fd = new FormData();
   fd.append('secret', secret);
   fd.append('response', token);
@@ -24,9 +24,9 @@ async function turnstileOk(secret: string, token: string, ip: string | null) {
   try {
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: fd });
     const j: any = await r.json();
-    return j.success === true;
+    return j.success === true ? '' : (j['error-codes'] || []).join(',') || 'unknown';
   } catch {
-    return false;
+    return 'siteverify-unreachable';
   }
 }
 
@@ -48,8 +48,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   // Turnstile: перевіряємо, лише коли секрет доданий у Worker
   if (env.TURNSTILE_SECRET_KEY) {
-    const ok = await turnstileOk(env.TURNSTILE_SECRET_KEY, clip(body.ts_token, 2048), request.headers.get('CF-Connecting-IP'));
-    if (!ok) return new Response('verification failed', { status: 403 });
+    const err = await turnstileCheck(env.TURNSTILE_SECRET_KEY, clip(body.ts_token, 2048), request.headers.get('CF-Connecting-IP'));
+    if (err) { console.log('turnstile fail:', err); return new Response('verification failed: ' + err, { status: 403 }); }
   }
 
   const flag = isRussianMobile(contact) ? '⚠️ Російський номер\n' : '';
