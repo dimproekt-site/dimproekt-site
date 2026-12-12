@@ -4,6 +4,7 @@ import Button from './Button.astro';
 import { CONTACTS, ROUTES, type Lang } from '../i18n/site';
 import whatsappSvg from '../assets/icons/whatsapp.svg?raw';
 import telegramSvg from '../assets/icons/telegram.svg?raw';
+import { TURNSTILE_SITE_KEY } from '../lib/turnstile';
 interface Props { lang?: Lang }
 const { lang = 'uk' } = Astro.props;
 const T = {
@@ -11,7 +12,7 @@ const T = {
   en: { eyebrow: 'Consultation', title: 'Get a consultation', lead: 'Leave your contact — we will call back within one working day.', name: 'Name', contact: 'Phone or messenger', contactHint: 'Phone number, Telegram or WhatsApp', message: 'Message', messagePh: 'Tell us about your plot and wishes', send: 'Send', sending: 'Sending…', close: 'Close', nameErr: 'Enter your name', contactErr: 'Enter a phone or messenger', success: 'Thank you! We will call back within one working day', error: 'Could not send. Message us on Telegram or WhatsApp', retry: 'Try again', consent: 'By sending the form you agree to the', consentLink: 'privacy policy' },
 }[lang];
 ---
-<dialog class="cd" id="consult-dialog" aria-labelledby="consult-title" data-t={JSON.stringify({ sending: T.sending, send: T.send })}>
+<dialog class="cd" id="consult-dialog" aria-labelledby="consult-title" data-t={JSON.stringify({ sending: T.sending, send: T.send })} data-ts-key={TURNSTILE_SITE_KEY} data-ts-lang={lang === 'en' ? 'en' : 'uk'}>
   <div class="cd-panel">
     <div class="cd-head">
       <div>
@@ -38,7 +39,8 @@ const T = {
         <label for="consult-message">{T.message}</label>
         <textarea id="consult-message" name="message" rows="4" placeholder={T.messagePh}></textarea>
       </div>
-      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+      <div class="hp" aria-hidden="true"><label for="consult-company-site">Сайт компанії</label><input id="consult-company-site" type="text" name="company_site" tabindex="-1" autocomplete="off" /></div>
+      <div class="cd-ts" data-ts></div>
       <Button variant="primary" size="lg" full type="submit" data-submit>{T.send}</Button>
       <p class="cd-consent">{T.consent} <a href={ROUTES.privacy}>{T.consentLink}</a></p>
     </form>
@@ -82,7 +84,9 @@ const T = {
   .f.bad input { border-color: var(--status-danger, #9B3B2E); }
   .f-hint { margin-top: 6px; font-size: 13px; color: var(--text-muted); }
   .f-err { margin-top: 6px; font-size: 13px; color: var(--status-danger, #9B3B2E); }
-  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+  .cd-ts:empty { display: none; }
+  .cd-ts { margin: 4px 0 16px; }
   .cd-consent { margin: -8px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); text-align: center; }
   .cd-consent a { color: var(--ochre-600); text-underline-offset: 3px; }
   .cd-ok, .cd-fail { padding: 16px 28px 32px; }
@@ -103,8 +107,33 @@ const T = {
     const ok = dlg.querySelector<HTMLElement>('.cd-ok')!, fail = dlg.querySelector<HTMLElement>('.cd-fail')!;
     const btn = dlg.querySelector<HTMLButtonElement>('[data-submit]')!;
     const tx = JSON.parse(dlg.dataset.t || '{}');
+    // Cloudflare Turnstile: скрипт вантажиться лише при першому відкритті форми
+    const tsKey = dlg.dataset.tsKey || '', tsBox = dlg.querySelector<HTMLElement>('[data-ts]')!;
+    let tsId: string | undefined, tsToken = '', tsWait: ((t: string) => void)[] = [];
+    const w = window as any;
+    const tsRender = () => {
+      if (tsId !== undefined || !w.turnstile) return;
+      tsId = w.turnstile.render(tsBox, {
+        sitekey: tsKey, appearance: 'interaction-only', language: dlg.dataset.tsLang || 'uk', 'refresh-expired': 'auto',
+        callback: (t: string) => { tsToken = t; tsWait.splice(0).forEach((f) => f(t)); },
+        'expired-callback': () => { tsToken = ''; },
+        'error-callback': () => { tsToken = ''; },
+      });
+    };
+    const tsLoad = () => {
+      if (!tsKey) return;
+      if (w.turnstile) return tsRender();
+      if (document.getElementById('cf-ts-js')) return;
+      w.__tsReady = tsRender;
+      const sc = document.createElement('script');
+      sc.id = 'cf-ts-js'; sc.async = true; sc.defer = true;
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__tsReady';
+      document.head.appendChild(sc);
+    };
+    const tsGet = (ms: number) => tsToken || !tsKey ? Promise.resolve(tsToken) : new Promise<string>((res) => { tsWait.push(res); setTimeout(() => res(tsToken), ms); });
+    const tsReset = () => { tsToken = ''; if (tsId !== undefined) w.turnstile?.reset(tsId); };
     const show = (s: 'form' | 'ok' | 'fail') => { form.hidden = s !== 'form'; ok.hidden = s !== 'ok'; fail.hidden = s !== 'fail'; };
-    const open = (msg?: string) => { show('form'); const ta = form.elements.namedItem('message') as HTMLTextAreaElement; if (msg) ta.value = msg; dlg.showModal(); document.body.style.overflow = 'hidden'; setTimeout(() => (form.elements.namedItem('name') as HTMLElement)?.focus(), 30); };
+    const open = (msg?: string) => { show('form'); const ta = form.elements.namedItem('message') as HTMLTextAreaElement; if (msg) ta.value = msg; dlg.showModal(); tsLoad(); document.body.style.overflow = 'hidden'; setTimeout(() => (form.elements.namedItem('name') as HTMLElement)?.focus(), 30); };
     const close = () => dlg.close();
     dlg.addEventListener('close', () => { document.body.style.overflow = ''; });
     dlg.addEventListener('mousedown', (e) => { if (e.target === dlg) close(); });
@@ -126,11 +155,13 @@ const T = {
       btn.disabled = true; btn.textContent = tx.sending;
       let good = false;
       try {
-        const r = await fetch('/api/consult', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, page: location.pathname }) });
+        const ts_token = await tsGet(15000);
+        const r = await fetch('/api/consult', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, ts_token, page: location.pathname }) });
         good = r.ok;
       } catch { good = false; }
       btn.disabled = false; btn.textContent = tx.send;
       if (good) form.reset();
+      tsReset();
       show(good ? 'ok' : 'fail');
       dlg.querySelector<HTMLElement>(good ? '.cd-ok p' : '.cd-fail p')?.focus();
     });
