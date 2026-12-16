@@ -28,7 +28,7 @@ foundation: стрічковий монолітний
 tags:
   - АР
   - КР
-cover: ./yablunevyi-dvir-85-01.webp
+cover: яблуневий-двір-002.webp
 gallery:
   - image: ./yablunevyi-dvir-85-01.webp
     vertical: false
