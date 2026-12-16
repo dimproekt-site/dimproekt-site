@@ -30,7 +30,7 @@ tags:
   - КР
 cover: яблуневий-двір-002.webp
 gallery:
-  - image: ./yablunevyi-dvir-85-01.webp
+  - image: яблуневий-двір_02.webp
     vertical: false
   - image: ./yablunevyi-dvir-85-02.webp
     vertical: false
