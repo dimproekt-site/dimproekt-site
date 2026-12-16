@@ -40,6 +40,8 @@ gallery:
     vertical: false
   - image: ./yablunevyi-dvir-85-05.webp
     vertical: false
+  - vertical: false
+    image: яблуневий-двір-002.webp
 plans:
   - image: ./yablunevyi-dvir-85-plan-1.webp
     label: План 1-го поверху
